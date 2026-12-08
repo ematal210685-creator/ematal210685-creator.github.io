@@ -1,0 +1,10 @@
+CONFIGURAR SINCRONIZACIÓN ENTRE DOS CELULARES
+1. Crear un proyecto en https://supabase.com/
+2. Abrir SQL Editor, pegar el archivo SUPABASE_SETUP.sql y ejecutar.
+3. En Project Settings > API copiar Project URL y la clave pública (anon/publicable). No usar service_role ni secret key.
+4. En la app > Evento y respaldo, pegar URL y clave pública y tocar Guardar conexión.
+5. Crear la cuenta con el correo y contraseña que compartirán ambos.
+6. Iniciar sesión en el primer celular. Si no hay datos en la nube, se suben los datos que ya estaban guardados localmente.
+7. En el segundo celular configurar la misma URL y clave e iniciar sesión con el mismo correo y contraseña. Si hay una copia en la nube, elegir descargarla.
+8. Antes de empezar a editar desde el otro celular, tocar Traer datos de la nube. Cada guardado sube los cambios.
+IMPORTANTE: se necesita internet para sincronizar. Sin conexión sigue funcionando el guardado local. No editen simultáneamente en ambos teléfonos porque el último guardado puede reemplazar al anterior. Exporten respaldos JSON periódicamente. Nunca compartan la clave privada service_role.
