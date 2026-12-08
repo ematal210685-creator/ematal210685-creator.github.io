@@ -1,0 +1,6 @@
+GESTIÓN DE CASAMIENTO
+Aplicación web instalable (PWA).
+
+Abrí https://ematal210685-creator.github.io/casamiento/ desde Chrome en Android, menú ⋮ > Instalar aplicación o Agregar a pantalla principal.
+
+Los datos se guardan localmente en el dispositivo. Exportá respaldos desde Evento y respaldo. Para usar sin conexión, abrí la app una vez con internet y esperá a que cargue.
