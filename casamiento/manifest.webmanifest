@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Gestión de Casamiento",
+  "short_name": "Casamiento",
+  "description": "Organizá invitados, presupuesto, proveedores, tareas y compras.",
+  "lang": "es-AR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3f6",
+  "theme_color": "#292333",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
