@@ -28,7 +28,7 @@
 <section id="invitados" class="hidden">
 <div class="panel"><h2>Agregar invitado / grupo</h2><form id="guestForm"><div class="row">
 <div class="field"><label>Nombre del invitado principal</label><input name="name" required></div>
-<div class="field"><label>Grupo</label><select name="group"><option>Familia</option><option>Amigos</option><option>Trabajo</option><option>Vecinos</option><option>Otros</option></select></div>
+<div class="field"><label>Tipo de invitado</label><select name="mainType"><option>Adulto</option><option>Menor</option></select></div><div class="field"><label>Grupo</label><select name="group"><option>Familia</option><option>Amigos</option><option>Trabajo</option><option>Vecinos</option><option>Otros</option></select></div>
 <div class="field"><label>Estado</label><select name="status"><option>Pendiente</option><option>Confirmado</option><option>No asiste</option></select></div>
 <div class="field"><label>¿Cuántos acompañantes?</label><input name="count" type="number" min="0" value="0"></div>
 </div><div class="muted">Podés cargar el nombre y condición de cada acompañante después de agregar el invitado.</div><button class="primary" style="margin-top:10px">Agregar invitado</button></form></div>
@@ -68,7 +68,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function del(key,i){if(confirm('¿Eliminar este registro?')){db[key].splice(i,1);save()}}
 function emptyRow(n,msg){return '<tr><td colspan="'+n+'" class="empty">'+msg+'</td></tr>'}
 document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main,section').forEach(x=>{});['inicio','invitados','presupuesto','proveedores','tareas','compras','evento'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))});
-document.getElementById('guestForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.guests.push({name:f.get('name'),group:f.get('group'),status:f.get('status'),count:+f.get('count'),companions:[]});e.target.reset();save()};
+document.getElementById('guestForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.guests.push({name:f.get('name'),mainType:f.get('mainType'),group:f.get('group'),status:f.get('status'),count:+f.get('count'),companions:[]});e.target.reset();save()};
 document.getElementById('budgetForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.budget.push({item:f.get('item'),vendor:f.get('vendor'),estimate:+f.get('estimate'),paid:+f.get('paid'),status:f.get('status')});e.target.reset();save()};
 document.getElementById('vendorForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.vendors.push({kind:f.get('kind'),name:f.get('name'),phone:f.get('phone'),quote:+f.get('quote'),notes:f.get('notes')});e.target.reset();save()};
 document.getElementById('taskForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.tasks.push({title:f.get('title'),due:f.get('due'),priority:f.get('priority'),done:false});e.target.reset();save()};
@@ -78,7 +78,7 @@ document.getElementById('exportBtn').onclick=()=>{let a=document.createElement('
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.event||!Array.isArray(x.guests))throw 0;if(!confirm('Esto reemplazará los datos actuales por los del respaldo. ¿Continuar?'))return;db={...structuredClone(blank),...x};save();alert('Respaldo recuperado.')}catch(err){alert('El archivo no es un respaldo válido.')}e.target.value=''};
 function render(){
-let confirmed=db.guests.filter(g=>g.status==='Confirmado'),adults=confirmed.reduce((a,g)=>a+1+g.companions.filter(c=>c.type==='Adulto').length,0),kids=confirmed.reduce((a,g)=>a+g.companions.filter(c=>c.type==='Menor').length,0);
+let confirmed=db.guests.filter(g=>g.status==='Confirmado'),adults=confirmed.reduce((a,g)=>a+((g.mainType||'Adulto')==='Adulto'?1:0)+g.companions.filter(c=>c.type==='Adulto').length,0),kids=confirmed.reduce((a,g)=>a+((g.mainType||'Adulto')==='Menor'?1:0)+g.companions.filter(c=>c.type==='Menor').length,0);
 document.getElementById('mGuests').textContent=adults+kids;document.getElementById('mAdults').textContent=adults;document.getElementById('mKids').textContent=kids;
 document.getElementById('mBudget').textContent=money(db.budget.reduce((a,x)=>a+x.estimate,0));document.getElementById('mPaid').textContent=money(db.budget.reduce((a,x)=>a+x.paid,0));document.getElementById('mTasks').textContent=db.tasks.filter(x=>!x.done).length;
 let ev=db.event;document.getElementById('eventSummary').textContent=[ev.date||'Fecha a definir',ev.place,ev.venue,ev.count+' invitados estimados'].filter(Boolean).join(' · ');
@@ -91,7 +91,7 @@ document.getElementById('buyRows').innerHTML=db.buys.map((x,i)=>'<tr><td><input 
 document.getElementById('buyTotal').textContent='Total estimado: '+money(db.buys.reduce((a,x)=>a+x.cost,0));
 let form=document.getElementById('eventForm');['date','count','place','venue','notes'].forEach(k=>{if(document.activeElement!==form.elements[k])form.elements[k].value=ev[k]??''});
 }
-function addComp(i){let name=prompt('Nombre del acompañante:');if(!name)return;let type=prompt('Escribí Adulto o Menor:','Adulto');if(!['Adulto','Menor'].includes(type)){alert('Indicá Adulto o Menor.');return}db.guests[i].companions.push({name,type});save()}
+function addComp(i,type){let name=prompt('Nombre del acompañante ('+type+'):');if(!name||!name.trim())return;db.guests[i].companions.push({name:name.trim(),type});save()}
 render();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script></body></html>
